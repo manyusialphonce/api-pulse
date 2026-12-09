@@ -48,11 +48,16 @@ NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1 npm run dev
 ```
 
 ## Deployment
-- [Free EthioDeploy backend + PostgreSQL guide](docs/ETHIODEPLOY-DEPLOYMENT.md)
-- [Vercel frontend deployment](docs/VERCEL-DEPLOYMENT.md)
-- [Render deployment alternative](docs/RENDER-DEPLOYMENT.md)
 
-The EthioDeploy guide targets its published $0 plan. The service has strict memory limits and sleeps when idle; a successful CI build does not guarantee that the Spring Boot process will fit its runtime limits. Follow the verification steps and do not upgrade or enter billing details.
+The current free-tier deployment target is:
+- [Koyeb backend + Neon PostgreSQL deployment guide](DEPLOYMENT_KOYEB_NEON.md)
+- [Vercel frontend deployment](docs/VERCEL-DEPLOYMENT.md)
+
+Koyeb Free has strict CPU/RAM limits and scales to zero after inactivity; Neon Free also scales database compute to zero. This setup is for an MVP/demo, not continuous production-grade monitoring. Complete every verification step before switching traffic, and keep the previous EthioDeploy database until any required data migration is confirmed. Do not upgrade or enter billing details.
+
+Previous deployment references (not the current target):
+- [EthioDeploy deployment notes](docs/ETHIODEPLOY-DEPLOYMENT.md)
+- [Render deployment notes](docs/RENDER-DEPLOYMENT.md)
 
 ## API documentation
 See [`docs/API.md`](docs/API.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and [`docs/SECURITY.md`](docs/SECURITY.md).
