@@ -18,14 +18,21 @@ spring:
     password: ${DATABASE_PASSWORD:apipulse_local_only}
   jpa:
     hibernate:
-      ddl-auto: validate
+      # The production database already has its Flyway schema. Keep startup independent
+      # from database validation; set JPA_DDL_AUTO=validate when performing a controlled check.
+      ddl-auto: ${JPA_DDL_AUTO:none}
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     open-in-view: false
     properties:
       hibernate:
+        boot:
+          allow_jdbc_metadata_access: false
         jdbc:
           time_zone: UTC
   flyway:
-    enabled: true
+    # Initial migration is already applied on EthioDeploy. Run future migrations explicitly
+    # before enabling the new application version; set FLYWAY_ENABLED=true for migration runs.
+    enabled: ${FLYWAY_ENABLED:false}
 management:
   endpoints:
     web:
