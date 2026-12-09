@@ -1,0 +1,3 @@
+package com.apipulse.check;
+import org.springframework.data.jpa.repository.JpaRepository; import java.util.*;
+public interface CheckRepository extends JpaRepository<MonitorCheck,UUID>{ List<MonitorCheck> findTop100ByMonitorIdOrderByCheckedAtDesc(UUID monitorId); Optional<MonitorCheck> findTopByMonitorIdOrderByCheckedAtDesc(UUID monitorId); long countByMonitorIdAndStatusAndCheckedAtAfter(UUID monitorId,String status,java.time.Instant after); long countByMonitorIdAndCheckedAtAfter(UUID monitorId,java.time.Instant after); List<MonitorCheck> findTop500ByMonitorIdOrderByCheckedAtDesc(UUID monitorId); }
