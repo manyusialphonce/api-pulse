@@ -1,39 +1,36 @@
 # API PULSE — Verification Report
 
 **Date:** 2026-12-09  
-**Repository:** https://github.com/manyusialphonce/api-pulse  
-**Verified commit:** `73474a2da606ef38ea0b6ca4572450b39bc2b9d8`
+**Repository:** https://github.com/manyusialphonce/api-pulse
 
-## CI result
+## Previous CI result
 
-<badge>GitHub Actions run #26 — SUCCESS</badge>
+GitHub Actions run #30 (`48250911225`) completed successfully for commit `a6cffd404ca7f038602054fcdaf1e06c99f149d6`.
 
-Both CI jobs completed successfully:
-- **Backend tests:** `mvn -B verify` completed with BUILD SUCCESS. 3 tests run; 0 failures, 0 errors, 0 skipped.
-- **Frontend build:** dependencies installed successfully and `npm run build` completed with successful optimized production compilation.
+Both jobs completed:
+- **Backend tests:** PASS.
+- **Frontend build:** PASS.
 
-Workflow run: https://github.com/manyusialphonce/api-pulse/actions/runs/48249372882
+Workflow run: https://github.com/manyusialphonce/api-pulse/actions/runs/48250911225
 
-## Additional static checks previously performed
-- Maven POM parsed as valid XML.
-- Frontend package and TypeScript configuration parsed as valid JSON.
-- Docker Compose, Spring application configuration, and GitHub Actions workflow parsed as valid YAML.
-- ZIP archive integrity check passed.
+## Changes after that CI run
 
-## Not yet verified
-- Docker image build and Docker Compose startup.
-- Backend + PostgreSQL runtime integration.
-- Browser end-to-end flows against a live backend.
-- Vercel deployment and public URL reachability.
-- Production security and operational hardening.
+- Added provider-specific `DATABASE_URL` parsing for `postgres://` and `postgresql://` formats while preserving local JDBC configuration.
+- Added injected `PORT` support and forwarded HTTPS header handling.
+- Added unit tests for PostgreSQL URL conversion.
+- Added EthioDeploy Free deployment instructions and updated Vercel deployment documentation.
 
-## Next verification steps
-1. Configure deployment secrets securely; never commit a real `.env` file.
-2. Deploy PostgreSQL and the Spring Boot API to a Java/Docker-capable host.
-3. Verify the backend health endpoint and database connectivity.
-4. Deploy the Next.js frontend to Vercel with `NEXT_PUBLIC_API_URL` pointing to the deployed API.
-5. Test registration, login, monitor creation, manual checks, check history, incident transitions, and analytics using an endpoint you own or are authorized to monitor.
-6. Verify CORS, HTTPS, logs, timeouts, and failure handling.
+A new CI run is required to verify these latest changes. Do not treat the earlier successful run as verification of these later commits.
+
+## Deployment verification status
+
+- EthioDeploy account connection: NOT STARTED.
+- Free PostgreSQL addon provisioning: NOT STARTED.
+- Backend live deployment: NOT STARTED.
+- Runtime memory/startup verification: NOT STARTED.
+- Live database connection and Flyway migration: NOT STARTED.
+- Vercel deployment and public URL: NOT STARTED.
+- Full end-to-end checks: NOT STARTED.
 
 ## Security gate
 
@@ -41,4 +38,4 @@ The current application-level URL/DNS validation is not a complete SSRF defence 
 
 ## Conclusion
 
-The source is on GitHub and both CI build jobs pass. This is evidence of successful backend verification and frontend compilation, **not** proof that the full stack has been deployed or passed end-to-end runtime testing.
+The source is on GitHub and the previous CI build passed. Deployment preparation is committed, but the latest changes require CI verification and no live hosting or end-to-end success is claimed.
