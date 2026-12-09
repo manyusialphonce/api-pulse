@@ -20,7 +20,7 @@ API PULSE is a full-stack monitoring MVP for tracking public HTTP endpoints, rec
 - Docker Compose development stack.
 
 ## Stack
-Java 21 · Spring Boot 3.5 · Spring Security · PostgreSQL 17 · Flyway · Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · Docker
+Java 21 · Spring Boot 3.5 · Spring Security · PostgreSQL · Flyway · Next.js 15 · React 19 · TypeScript · Tailwind CSS 4 · Docker
 
 ## Run locally
 
@@ -46,6 +46,13 @@ cd frontend
 npm install
 NEXT_PUBLIC_API_URL=http://localhost:8080/api/v1 npm run dev
 ```
+
+## Deployment
+- [Free EthioDeploy backend + PostgreSQL guide](docs/ETHIODEPLOY-DEPLOYMENT.md)
+- [Vercel frontend deployment](docs/VERCEL-DEPLOYMENT.md)
+- [Render deployment alternative](docs/RENDER-DEPLOYMENT.md)
+
+The EthioDeploy guide targets its published $0 plan. The service has strict memory limits and sleeps when idle; a successful CI build does not guarantee that the Spring Boot process will fit its runtime limits. Follow the verification steps and do not upgrade or enter billing details.
 
 ## API documentation
 See [`docs/API.md`](docs/API.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), and [`docs/SECURITY.md`](docs/SECURITY.md).
