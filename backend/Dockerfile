@@ -8,5 +8,5 @@ WORKDIR /app
 RUN useradd --system --uid 10001 appuser
 COPY --from=build /workspace/target/api-pulse-0.1.0.jar app.jar
 USER appuser
-EXPOSE 8080
+EXPOSE 3000
 ENTRYPOINT ["java","-XX:MaxRAMPercentage=75.0","-jar","/app/app.jar"]
