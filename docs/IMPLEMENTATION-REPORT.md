@@ -11,21 +11,28 @@ Date: 2026-12-09
 - Persisted status/latency observations and incident open/recovery lifecycle.
 - Observation-based uptime and response-time aggregates.
 - Next.js dashboard with registration/login, monitor management, overview cards, response-time chart, and recent incidents.
-- Dockerfiles, Compose, environment template, CI workflow, README, API, architecture, security, audit, and deployment documentation.
+- Dockerfiles, Compose, environment template, CI workflow, README, docs, and deployment guides.
 
-## CI verification — 2026-12-09
-GitHub Actions workflow run #26 completed successfully for commit `73474a2da606ef38ea0b6ca4572450b39bc2b9d8`.
-- Backend: `mvn -B verify` — BUILD SUCCESS.
-- Backend tests: 3 run, 0 failures, 0 errors, 0 skipped.
-- Frontend: dependency installation succeeded and `npm run build` completed; Next.js reported successful optimized production compilation.
-- Workflow jobs: Backend tests PASS; Frontend build PASS.
+## CI verification
+- Commit `a6cffd404ca7f038602054fcdaf1e06c99f149d6`, workflow run #30 (`48250911225`): SUCCESS.
+- Backend tests job: PASS.
+- Frontend production build job: PASS.
+- Subsequent deployment-preparation commits add provider DATABASE_URL conversion, injected PORT/forwarded-header support, deployment documentation, and unit tests for PostgreSQL URL parsing. Their CI verification is pending.
+
+## Free deployment preparation
+- Added EthioDeploy-specific Spring Boot PostgreSQL URL parsing, preserving local JDBC configuration.
+- Backend now accepts the provider-injected `PORT` and forwarded HTTPS headers.
+- Added unit coverage for provider URL parsing, credentials, query parameters, and default PostgreSQL port.
+- Added `docs/ETHIODEPLOY-DEPLOYMENT.md` with strict $0-only deployment steps and resource constraints.
+- Updated Vercel deployment guidance to use the EthioDeploy backend.
 
 ## Not yet verified
-- Docker image build and Docker Compose startup.
-- Full backend + PostgreSQL runtime integration.
-- Browser end-to-end behavior against a deployed backend.
+- Latest commits' CI results.
+- EthioDeploy account authorization and first deployment.
+- Runtime memory/startup compatibility on the 256 MB Free service.
+- Live PostgreSQL connectivity and Flyway migration on the provider.
 - Vercel deployment and public URL reachability.
-- Production security hardening and operational readiness.
+- Full browser end-to-end behavior and production security hardening.
 
 ## Known limitations / hardening gates
 - Application DNS validation is not a complete SSRF defense. Enforce network-level egress restrictions and connection-time destination validation before public production use.
@@ -33,6 +40,7 @@ GitHub Actions workflow run #26 completed successfully for commit `73474a2da606e
 - Browser token is held in localStorage; production should move to a safer HttpOnly cookie/BFF pattern.
 - In-process scheduler is for a single backend instance; multi-replica deployments need distributed coordination.
 - UI does not yet include monitor edit and dedicated per-monitor detail screens.
+- EthioDeploy Free sleeps after 30 minutes without inbound traffic; scheduled monitoring is not continuous while the service sleeps.
 
 ## Overall status
-Source is committed to GitHub. CI confirms backend verification and frontend production compilation. Container runtime, integrated end-to-end behavior, deployment, and production hardening remain outstanding. Do not describe the application as fully deployed or production-ready.
+Source is committed to GitHub. Earlier CI run #30 passed both backend and frontend jobs. The latest deployment changes require a fresh CI pass, and no live deployment is claimed yet. The free hosting option is a constrained demo target, not production-ready infrastructure.
