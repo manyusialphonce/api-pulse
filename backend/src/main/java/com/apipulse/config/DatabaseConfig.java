@@ -1,10 +1,11 @@
 package com.apipulse.config;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import java.net.URI;
 import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -14,28 +15,46 @@ import org.springframework.util.StringUtils;
 public class DatabaseConfig {
 
     @Bean
-    DataSource dataSource(Environment environment,
-                          @Value("${spring.datasource.url}") String configuredUrl,
-                          @Value("${spring.datasource.username}") String configuredUsername,
-                          @Value("${spring.datasource.password}") String configuredPassword) {
+    DataSource dataSource(
+            Environment environment,
+            @Value("${spring.datasource.url}") String configuredUrl,
+            @Value("${spring.datasource.username}") String configuredUsername,
+            @Value("${spring.datasource.password}") String configuredPassword,
+            @Value("${spring.datasource.hikari.maximum-pool-size:3}") int maximumPoolSize,
+            @Value("${spring.datasource.hikari.minimum-idle:0}") int minimumIdle,
+            @Value("${spring.datasource.hikari.connection-timeout:10000}") long connectionTimeout,
+            @Value("${spring.datasource.hikari.validation-timeout:5000}") long validationTimeout) {
+
         String providerUrl = environment.getProperty("DATABASE_URL");
+        String jdbcUrl = configuredUrl;
+        String username = configuredUsername;
+        String password = configuredPassword;
+
         if (providerUrl != null && (providerUrl.startsWith("postgres://")
                 || providerUrl.startsWith("postgresql://"))) {
             ConnectionSettings settings = parsePostgresUrl(providerUrl);
-            return DataSourceBuilder.create()
-                    .driverClassName("org.postgresql.Driver")
-                    .url(settings.jdbcUrl())
-                    .username(settings.username())
-                    .password(settings.password())
-                    .build();
+            jdbcUrl = settings.jdbcUrl();
+            username = settings.username();
+            password = settings.password();
         }
 
-        return DataSourceBuilder.create()
-                .driverClassName("org.postgresql.Driver")
-                .url(configuredUrl)
-                .username(configuredUsername)
-                .password(configuredPassword)
-                .build();
+        HikariConfig config = new HikariConfig();
+        config.setPoolName("ApiPulsePool");
+        config.setDriverClassName("org.postgresql.Driver");
+        config.setJdbcUrl(jdbcUrl);
+        config.setUsername(username);
+        config.setPassword(password);
+        config.setMaximumPoolSize(Math.max(1, maximumPoolSize));
+        config.setMinimumIdle(Math.max(0, Math.min(minimumIdle, maximumPoolSize)));
+        config.setConnectionTimeout(connectionTimeout);
+        config.setValidationTimeout(validationTimeout);
+
+        // Keep liveness startup independent from a temporarily unavailable database.
+        // The first real database operation will establish a connection and still fail
+        // normally if the database cannot be reached.
+        config.setInitializationFailTimeout(-1);
+
+        return new HikariDataSource(config);
     }
 
     static ConnectionSettings parsePostgresUrl(String value) {
