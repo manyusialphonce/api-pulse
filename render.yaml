@@ -1,0 +1,36 @@
+# Render Blueprint for the API PULSE Spring Boot API and PostgreSQL.
+# Free resources are intended for demos and evaluation, not production.
+services:
+  - type: web
+    name: api-pulse-api
+    runtime: docker
+    plan: free
+    region: singapore
+    repo: https://github.com/manyusialphonce/api-pulse
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SERVER_PORT
+        value: "10000"
+      - key: DATABASE_URL
+        value: jdbc:postgresql://${{api-pulse-db.HOST}}:${{api-pulse-db.PORT}}/${{api-pulse-db.DATABASE}}
+      - key: DATABASE_USERNAME
+        fromDatabase:
+          name: api-pulse-db
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: api-pulse-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        sync: false
+
+databases:
+  - name: api-pulse-db
+    databaseName: apipulse
+    user: apipulse
+    plan: free
+    region: singapore
