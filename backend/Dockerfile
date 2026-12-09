@@ -9,4 +9,4 @@ RUN useradd --system --uid 10001 appuser
 COPY --from=build /workspace/target/api-pulse-0.1.0.jar app.jar
 USER appuser
 EXPOSE 3000
-ENTRYPOINT ["java","-XX:MaxRAMPercentage=75.0","-jar","/app/app.jar"]
+ENTRYPOINT ["sh","-c","exec java ${JAVA_OPTS:-} -XX:ActiveProcessorCount=1 -XX:+UseSerialGC -XX:MaxRAMPercentage=60.0 -Djava.security.egd=file:/dev/./urandom -jar /app/app.jar"]
