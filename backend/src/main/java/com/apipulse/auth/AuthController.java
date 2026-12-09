@@ -16,7 +16,7 @@ public class AuthController {
   AppUser user=users.save(new AppUser(email,encoder.encode(body.password()))); return Map.of("token",jwt.issue(user.getId(),user.getEmail()),"user",Map.of("id",user.getId(),"email",user.getEmail()));
  }
  @PostMapping("/login") Map<String,Object> login(@Valid @RequestBody LoginRequest body){
-  AppUser user=users.findByEmailIgnoreCase(body.email().trim()).orElseThrow(BadCredentialsException::new);
+  AppUser user=users.findByEmailIgnoreCase(body.email().trim()).orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
   if(!encoder.matches(body.password(),user.getPasswordHash())) throw new BadCredentialsException("Invalid credentials");
   return Map.of("token",jwt.issue(user.getId(),user.getEmail()),"user",Map.of("id",user.getId(),"email",user.getEmail()));
  }
