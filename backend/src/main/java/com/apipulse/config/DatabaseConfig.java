@@ -3,6 +3,8 @@ package com.apipulse.config;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import javax.sql.DataSource;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -76,7 +78,10 @@ public class DatabaseConfig {
         int port = uri.getPort() > 0 ? uri.getPort() : 5432;
         String query = uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery();
         String jdbcUrl = "jdbc:postgresql://" + host + ":" + port + uri.getRawPath() + query;
-        return new ConnectionSettings(jdbcUrl, credentials[0], credentials[1]);
+        return new ConnectionSettings(
+                jdbcUrl,
+                URLDecoder.decode(credentials[0].replace("+", "%2B"), StandardCharsets.UTF_8),
+                URLDecoder.decode(credentials[1].replace("+", "%2B"), StandardCharsets.UTF_8));
     }
 
     record ConnectionSettings(String jdbcUrl, String username, String password) {}
