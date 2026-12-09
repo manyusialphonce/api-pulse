@@ -4,6 +4,12 @@ server:
   error:
     include-message: never
 spring:
+  main:
+    lazy-initialization: true
+  data:
+    jpa:
+      repositories:
+        bootstrap-mode: lazy
   application:
     name: api-pulse
   datasource:
