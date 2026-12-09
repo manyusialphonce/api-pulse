@@ -20,6 +20,8 @@ jobs:
       - name: Run backend tests
         working-directory: backend
         run: mvn -B verify
+      - name: Build backend Docker image
+        run: docker build -t api-pulse-backend ./backend
   frontend:
     name: Frontend build
     runs-on: ubuntu-latest
