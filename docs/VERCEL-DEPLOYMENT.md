@@ -4,18 +4,9 @@ Vercel hosts the Next.js frontend. It does **not** host the Spring Boot API or P
 
 ## 1. Deploy the backend and database first
 
-Deploy the Spring Boot service from `backend/` to a Java/Docker-capable host and provision PostgreSQL 17. Configure these backend environment variables:
+For the $0 deployment route, follow [ETHIODEPLOY-DEPLOYMENT.md](ETHIODEPLOY-DEPLOYMENT.md). It configures the backend from the `backend/` root directory and connects the managed PostgreSQL addon. The backend supports the provider's `postgres://` DATABASE_URL format and the injected `PORT`.
 
-| Variable | Required value |
-|---|---|
-| `DATABASE_URL` | JDBC URL, e.g. `jdbc:postgresql://HOST:5432/DATABASE` |
-| `DATABASE_USERNAME` | Database username |
-| `DATABASE_PASSWORD` | Strong database password |
-| `JWT_SECRET` | Cryptographically random secret of at least 32 bytes |
-| `FRONTEND_ORIGIN` | Exact deployed Vercel origin, e.g. `https://your-project.vercel.app` |
-| `SERVER_PORT` | Use the port required by the hosting provider, if it injects one |
-
-The backend health endpoint is `/actuator/health`. Confirm it returns a healthy status before deploying the frontend.
+The backend health endpoint is `/actuator/health`. Confirm it returns HTTP 200 and a healthy status before deploying the frontend.
 
 **Important:** the monitoring service makes outbound HTTP requests to user-submitted URLs. The current application-level DNS validation is not a complete defence against DNS rebinding. Do not expose this MVP to untrusted users or treat it as production-hardened until network-level egress restrictions and connection-time destination validation are implemented.
 
