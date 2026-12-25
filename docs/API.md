@@ -19,13 +19,21 @@ Production passwords use BCrypt with work factor 12. Registration cannot assign 
 | Method | Path | Description |
 |---|---|---|
 | GET | `/monitors` | List the authenticated user's monitors |
-| POST | `/monitors` | Create a monitor (`name`, `url`, optional `intervalSeconds`) |
+| POST | `/monitors` | Create a monitor |
 | GET | `/monitors/{id}` | Get an owned monitor |
-| PATCH | `/monitors/{id}` | Update an owned monitor (`name`, `url`, `intervalSeconds`, `active`) |
+| PATCH | `/monitors/{id}` | Update an owned monitor |
 | DELETE | `/monitors/{id}` | Delete an owned monitor and dependent history |
 | GET | `/monitors/{id}/checks` | Latest 100 check records |
 | GET | `/monitors/{id}/incidents` | Latest 100 incidents |
 | POST | `/monitors/{id}/check` | Run a manual check for an owned monitor |
+
+Create/update monitor fields:
+- Required: `name`, `url`, `intervalSeconds` (60–3600).
+- Optional: `httpMethod` (`GET` or `HEAD`), `timeoutSeconds` (1–30), `expectedStatusMin` and `expectedStatusMax` (100–599), `failureThreshold` and `recoveryThreshold` (1–10).
+- Defaults: GET, 10-second timeout, expected HTTP 200–399, failure threshold 1, recovery threshold 1.
+- Test-data flag is server-managed and is never accepted from public monitor requests.
+
+The scheduler excludes test fixtures, uses a PostgreSQL lease to prevent overlapping scheduled checks across application instances, and evaluates incidents using the configured failure/recovery thresholds.
 
 ## Analytics and intelligence
 
@@ -66,6 +74,6 @@ An administrator cannot demote themselves, and the last remaining administrator 
 
 ## Runtime and measurement semantics
 
-Monitor intervals are limited to 60–3600 seconds. The scheduler polls due monitors every 15 seconds by default. Status is UP for HTTP 200–399 and DOWN otherwise. DNS/request failures are DOWN. Uptime is calculated from recorded checks within the last 24 hours; it is an observation-based estimate, not a guarantee of continuous availability.
+Monitor intervals are limited to 60–3600 seconds. The scheduler polls due monitors every 15 seconds by default. Status is UP only when the response code falls within the monitor's expected range. Uptime is calculated from recorded checks within the last 24 hours; it is an observation-based estimate, not a guarantee of continuous availability.
 
-The current monitoring engine records an incident event and preference-aware in-app notification when an incident opens or recovers. External email/SMS delivery is not implemented by these endpoints.
+The monitoring engine records incident events and preference-aware in-app notifications when incidents open or recover. External email/SMS delivery is not implemented by these endpoints.
