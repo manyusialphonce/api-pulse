@@ -1,75 +1,55 @@
-# API PULSE — EthioDeploy Free Deployment
+# API PULSE — Spring Boot deployment handoff
 
-This guide uses the provider's $0 Free plan only. Do not select a paid plan, start a paid trial, or add a payment method.
+## Deployment source
 
-## Free-plan constraints
+Deploy the Spring Boot API from the repository's `backend/` directory, not the repository-root frontend Dockerfile.
 
-According to the provider's published Spring Boot guide, Free includes one project, 256 MB RAM, 0.5 CPU, HTTPS, and an optional managed database addon with 512 MB storage. The web service sleeps after 30 minutes without inbound traffic; the first request after sleep can wait for startup. These limits are suitable only for a small demo and are not a production availability guarantee.
+- Dockerfile: `backend/Dockerfile`
+- Build context: `backend/`
+- Runtime port: `PORT` (defaults to 8080)
+- Health endpoint: `/actuator/health` and `/healthz`
+- Java: 21
+- Database: PostgreSQL
+- Schema migrations: Flyway (enabled by default)
 
-The API PULSE backend uses Spring Web, Spring Security, Spring Data JPA, Flyway, PostgreSQL and Actuator. This is a relatively heavy Java stack for 256 MB. A successful GitHub CI build does not prove that it will fit the provider's runtime memory or startup limits. The first live deployment is an experiment that must be checked in runtime logs and metrics.
+The repository-root `Dockerfile` builds the Next.js frontend and must not be selected for the backend service.
 
-## 1. Create the backend project
+## Required runtime environment
 
-1. Open [EthioDeploy](https://ethiodeploy.com/) and sign in with GitHub.
-2. Authorize its GitHub App for **only** the `manyusialphonce/api-pulse` repository.
-3. Create a new project from that repository and select branch `main`.
-4. Set **Root Directory** to `backend`. This is required because the Maven `pom.xml` is inside that folder.
-5. Leave the build and start commands on automatic detection. The project targets Java 21.
-6. Keep the project on the **Free ($0)** plan. Do not enter billing details or select an upgrade.
+Configure these values in the hosting dashboard's secret/environment settings. Do not commit real values.
 
-## 2. Add PostgreSQL
-
-1. Open the project's Addons tab and add the managed PostgreSQL addon, selecting the Free option if prompted.
-2. Confirm the database addon is part of the same free project and shows the published 512 MB allowance.
-3. The platform injects `DATABASE_URL` in `postgres://user:password@host:5432/database` format. The backend now converts that provider URL into the JDBC format required by Spring.
-4. Never copy database credentials into source files, GitHub commits, screenshots, or public messages.
-
-## 3. Configure backend environment variables
-
-Set these runtime variables in the project settings:
-
-| Variable | Value |
+| Variable | Requirement |
 |---|---|
-| `JWT_SECRET` | A cryptographically random secret of at least 32 bytes. Generate it in a trusted password manager; do not reuse the development fallback. |
-| `FRONTEND_ORIGIN` | The exact Vercel origin, e.g. `https://your-project.vercel.app`, with no trailing slash. |
-| `JAVA_OPTS` | Start with `-XX:MaxRAMPercentage=55 -XX:InitialRAMPercentage=15 -XX:+UseSerialGC` to constrain JVM memory on the small free instance. |
+| `DATABASE_URL` | PostgreSQL JDBC URL or provider URL supported by `DatabaseConfig` |
+| `DATABASE_USERNAME` | Database username |
+| `DATABASE_PASSWORD` | Database password |
+| `JWT_SECRET` | Cryptographically random secret of at least 32 bytes |
+| `PORT` | Injected by the hosting platform; otherwise the app defaults to 8080 |
+| `FRONTEND_ORIGIN` | Exact deployed frontend origin, including scheme and hostname |
+| `FLYWAY_ENABLED` | Defaults to `true`; keep enabled for normal forward migrations |
+| `JPA_DDL_AUTO` | Defaults to `validate`; do not use `update` in production |
 
-Do not manually set `DATABASE_URL` if the database addon already injects it. The app reads the provider's value automatically. The server listens on the injected `PORT` and trusts the provider's forwarded HTTPS headers.
+The service intentionally has no fallback production database password or JWT secret. Missing mandatory settings must fail startup rather than silently using development credentials.
 
-## 4. Deploy and verify the API
+## Safe rollout procedure
 
-1. Trigger the first deployment.
-2. Open the build and runtime logs. Confirm Java 21 is selected and the service starts without an out-of-memory error.
-3. Set the health check path to `/actuator/health` if the platform asks for one.
-4. Open `https://YOUR-PROJECT-SLUG.ethiodeploy.app/actuator/health`.
-5. Continue only if the endpoint returns HTTP 200 and a healthy status. Actuator health includes the database check when the datasource is configured.
+1. Confirm the hosting provider is configured to build `backend/Dockerfile` with `backend/` as its build context.
+2. Confirm the database addon points to the existing API PULSE PostgreSQL database. Do not create a new empty database accidentally if existing user data must be preserved.
+3. Take a database backup before deploying any migration.
+4. Verify the existing Flyway history and applied migration versions. The current source includes V1 and V2; V2 creates the persistent `revoked_tokens` table. Do not manually mark migrations as applied.
+5. Configure all required environment variables and the exact frontend CORS origin.
+6. Deploy and inspect startup logs. Stop rollout if datasource authentication, Flyway validation, schema validation, or health checks fail.
+7. Verify `GET /actuator/health` and `GET /healthz` return HTTP 200.
+8. Test registration, login, `GET /api/v1/auth/me`, monitor CRUD, manual checks, logout, and rejection of a revoked token using a dedicated test account.
+9. Confirm the production frontend uses the deployed Spring Boot API URL. Do not use the local SQLite backend as a production fallback.
 
-If the service repeatedly exceeds the startup timeout or memory limit, stop here. Do not upgrade. We will need another genuinely free-compatible architecture or a lighter backend build.
+## Rollback and data safety
 
-## 5. Connect Vercel
+- Never reset, drop, or recreate the existing production database to make a deployment pass.
+- Flyway migrations must remain forward-only and non-destructive.
+- If a migration fails, stop deployment, preserve logs, restore from the verified backup only under an explicit recovery plan, and fix the migration on a separate test database before retrying.
+- Do not put test fixtures or seeded test accounts into the production database.
 
-1. Import the same GitHub repository into Vercel.
-2. Set **Root Directory** to `frontend` and framework to Next.js.
-3. Add `NEXT_PUBLIC_API_URL=https://YOUR-PROJECT-SLUG.ethiodeploy.app/api/v1` for the Production environment.
-4. Deploy the frontend.
-5. Copy the exact Vercel origin (scheme + hostname only) into EthioDeploy's `FRONTEND_ORIGIN` variable and redeploy the backend if you changed it.
+## Verification boundary
 
-## 6. Functional verification
-
-Using a test account and a public endpoint you own or are authorized to monitor, verify:
-
-- Registration and login.
-- Creating and listing a monitor.
-- Manual health check and persisted check history.
-- Incident open/recovery behavior.
-- Dashboard analytics.
-- Browser Network tab has no CORS or failed API requests.
-
-## Important limitations and security boundary
-
-- The Free web service sleeps after 30 minutes without inbound traffic. Scheduled checks stop while the process is asleep and resume only after it wakes. This is not continuous monitoring.
-- The published free backend allowance is only 256 MB RAM and half a CPU. The API may fail to start or may be terminated under memory pressure; this must be measured, not assumed.
-- The free database is small (512 MB). Do not store important or sensitive production data there without independent backups.
-- Application-level URL/DNS validation is not a complete SSRF defence. Network-level egress restrictions and connection-time destination validation are still required before exposing this service to untrusted users.
-- A passing CI build is not proof of a live deployment. Record the deployed URL and actual runtime test results only after they are observed.
-- No paid plan, trial, card, or billing setup is part of this guide.
+This document is a deployment handoff, not proof that the provider deployment is healthy. The service is not production-ready until the provider build, startup, PostgreSQL migration, health endpoint, authentication, token revocation, and cross-client API tests have been observed successfully.
