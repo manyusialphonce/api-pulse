@@ -14,7 +14,6 @@ import com.apipulse.preferences.UserPreferenceRepository;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -34,7 +33,6 @@ public class MonitoringService {
     private final UserPreferenceRepository preferences;
     private final MonitorUrlPolicy urlPolicy;
     private final TransactionTemplate transactionTemplate;
-    private final long defaultTimeoutSeconds;
 
     public MonitoringService(
             MonitorRepository monitors,
@@ -44,8 +42,7 @@ public class MonitoringService {
             UserNotificationRepository notifications,
             UserPreferenceRepository preferences,
             MonitorUrlPolicy urlPolicy,
-            PlatformTransactionManager transactionManager,
-            @Value("${app.monitoring.request-timeout-seconds:10}") long defaultTimeoutSeconds) {
+            PlatformTransactionManager transactionManager) {
         this.monitors = monitors;
         this.checks = checks;
         this.incidents = incidents;
@@ -54,7 +51,6 @@ public class MonitoringService {
         this.preferences = preferences;
         this.urlPolicy = urlPolicy;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
-        this.defaultTimeoutSeconds = defaultTimeoutSeconds;
     }
 
     @Scheduled(
