@@ -6,17 +6,30 @@
 - Stateless signed JWT authentication with signature and expiry validation.
 - JWTs contain a unique `jti`; logout and password change persist the current token identifier in PostgreSQL so it cannot be reused.
 - Public access is limited to GET health endpoints and POST registration/login. Other API routes require a valid Bearer token.
-- Registration does not accept a caller-supplied role.
+- Registration always creates a `USER`; it cannot accept a caller-supplied role.
+- User roles are read from PostgreSQL on each authenticated request. Admin routes require `ROLE_ADMIN`.
+- Admin role changes cannot demote the acting administrator or the last remaining administrator.
 - Monitor reads, updates, deletes, checks, and incident history are scoped to the authenticated user's ID.
 - HTTP/HTTPS only; reject URL user-info, local hostnames, IP literals, and DNS answers classified as non-public.
 - Redirects are not followed; connect/read timeouts are configured; response bodies are not persisted.
 - Production datasource credentials and JWT signing secret have no source-code fallback; the application fails to start if required values are absent.
 - Flyway migrations are enabled by default and Hibernate schema mutation is disabled; schema validation is enabled by default.
 
+## First administrator bootstrap
+
+New registrations are always `USER`. After registering the first trusted administrator account, grant the initial role through a controlled database administration session (never through a public API or client):
+
+```sql
+UPDATE users
+SET role = 'ADMIN'
+WHERE lower(email) = lower('trusted-admin@example.com');
+```
+
+Verify exactly one intended account was updated. Do not commit credentials or run this against an unverified database.
+
 ## Important limitations and required hardening
 
 - Token revocation currently covers the token used for logout or password change. A full “log out all devices” mechanism and password-change invalidation of every existing session still require a per-user token version or session registry.
-- Role-based administration and administrative APIs are not yet implemented. No account should be granted administrator privileges through registration.
 - Add egress firewall/network policy against RFC1918, loopback, link-local, IPv6 ULA, and cloud metadata networks. DNS validation alone cannot eliminate DNS rebinding or time-of-check/time-of-use races.
 - Add rate limiting and abuse controls to registration, login, monitor creation, and manual check endpoints.
 - Add email verification, password reset, audit logging, and account deletion workflow.
