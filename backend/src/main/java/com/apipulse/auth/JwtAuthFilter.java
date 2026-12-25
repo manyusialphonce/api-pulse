@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -16,10 +17,15 @@ import java.util.List;
 public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtService jwt;
     private final RevokedTokenRepository revokedTokens;
+    private final UserRepository users;
 
-    public JwtAuthFilter(JwtService jwt, RevokedTokenRepository revokedTokens) {
+    public JwtAuthFilter(
+            JwtService jwt,
+            RevokedTokenRepository revokedTokens,
+            UserRepository users) {
         this.jwt = jwt;
         this.revokedTokens = revokedTokens;
+        this.users = users;
     }
 
     @Override
@@ -32,9 +38,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             String token = header.substring(7).trim();
             try {
                 String tokenId = jwt.tokenId(token);
-                if (!revokedTokens.existsById(tokenId)) {
+                var user = users.findById(jwt.subject(token));
+                if (!revokedTokens.existsById(tokenId) && user.isPresent()) {
                     var authentication = new UsernamePasswordAuthenticationToken(
-                            jwt.subject(token), null, List.of());
+                            user.get().getId(),
+                            null,
+                            List.of(new SimpleGrantedAuthority("ROLE_" + user.get().getRole())));
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 } else {
                     SecurityContextHolder.clearContext();
