@@ -9,7 +9,7 @@ Deploy the Spring Boot API from the repository's `backend/` directory, not the r
 - Runtime port: `PORT` (defaults to 8080)
 - Health endpoint: `/actuator/health` and `/healthz`
 - Java: 21
-- Database: PostgreSQL
+- Database: PostgreSQL 16+
 - Schema migrations: Flyway (enabled by default)
 
 The repository-root `Dockerfile` builds the Next.js frontend and must not be selected for the backend service.
@@ -36,12 +36,19 @@ The service intentionally has no fallback production database password or JWT se
 1. Confirm the hosting provider is configured to build `backend/Dockerfile` with `backend/` as its build context.
 2. Confirm the database addon points to the existing API PULSE PostgreSQL database. Do not create a new empty database accidentally if existing user data must be preserved.
 3. Take a database backup before deploying any migration.
-4. Verify the existing Flyway history and applied migration versions. The current source includes V1 and V2; V2 creates the persistent `revoked_tokens` table. Do not manually mark migrations as applied.
+4. Verify the existing Flyway history and applied migration versions. The current source contains V1–V5:
+   - V1: initial users, monitors, checks, and incidents schema.
+   - V2: persistent revoked JWT identifiers.
+   - V3: database-backed USER/ADMIN roles.
+   - V4: notifications, notification preferences, and incident event timelines.
+   - V5: per-monitor probe configuration, test-fixture flag, check counters, and scheduler leases.
+   Do not manually mark migrations as applied.
 5. Configure all required environment variables and the exact frontend CORS origin.
 6. Deploy and inspect startup logs. Stop rollout if datasource authentication, Flyway validation, schema validation, or health checks fail.
 7. Verify `GET /actuator/health` and `GET /healthz` return HTTP 200.
-8. Test registration, login, `GET /api/v1/auth/me`, monitor CRUD, manual checks, logout, and rejection of a revoked token using a dedicated test account.
-9. Confirm the production frontend uses the deployed Spring Boot API URL. Do not use the local SQLite backend as a production fallback.
+8. Test registration, login, `GET /api/v1/auth/me`, monitor CRUD, manual checks, preferences, notifications, intelligence, admin role restrictions, logout, and rejection of a revoked token using dedicated test accounts.
+9. Register the intended first administrator account, then grant its role through a controlled database session using the procedure in `docs/SECURITY.md`. Never grant ADMIN through registration or seed test credentials into production.
+10. Confirm the production frontend uses the deployed Spring Boot API URL. Do not use the local SQLite backend as a production fallback.
 
 ## Rollback and data safety
 
@@ -52,4 +59,4 @@ The service intentionally has no fallback production database password or JWT se
 
 ## Verification boundary
 
-This document is a deployment handoff, not proof that the provider deployment is healthy. The service is not production-ready until the provider build, startup, PostgreSQL migration, health endpoint, authentication, token revocation, and cross-client API tests have been observed successfully.
+This document is a deployment handoff, not proof that the provider deployment is healthy. The service is not production-ready until the provider build, startup, PostgreSQL migrations, health endpoints, authentication, role enforcement, token revocation, monitor lifecycle, and Web/Android integration tests have been observed successfully.
