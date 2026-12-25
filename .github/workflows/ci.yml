@@ -10,6 +10,28 @@ jobs:
   backend:
     name: Backend tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: apipulse
+          POSTGRES_USER: apipulse
+          POSTGRES_PASSWORD: apipulse_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U apipulse -d apipulse"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: jdbc:postgresql://localhost:5432/apipulse
+      DATABASE_USERNAME: apipulse
+      DATABASE_PASSWORD: apipulse_ci_password
+      JWT_SECRET: github-actions-integration-secret-at-least-32-bytes
+      FRONTEND_ORIGIN: http://localhost:3000
+      FLYWAY_ENABLED: "true"
+      JPA_DDL_AUTO: validate
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,7 +39,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Run backend tests
+      - name: Run backend tests and PostgreSQL integration tests
         working-directory: backend
         run: mvn -B verify
       - name: Build backend Docker image
