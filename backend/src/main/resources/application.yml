@@ -6,17 +6,17 @@ server:
     include-message: never
 spring:
   main:
-    lazy-initialization: true
+    lazy-initialization: false
   data:
     jpa:
       repositories:
-        bootstrap-mode: lazy
+        bootstrap-mode: deferred
   application:
     name: api-pulse
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/apipulse}
-    username: ${DATABASE_USERNAME:apipulse}
-    password: ${DATABASE_PASSWORD:apipulse_local_only}
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
     hikari:
       maximum-pool-size: ${DB_POOL_MAX:3}
       minimum-idle: ${DB_POOL_MIN:0}
@@ -24,8 +24,7 @@ spring:
       validation-timeout: 5000
   jpa:
     hibernate:
-      # The production schema is managed by Flyway. Keep Hibernate from changing it.
-      ddl-auto: ${JPA_DDL_AUTO:none}
+      ddl-auto: ${JPA_DDL_AUTO:validate}
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     open-in-view: false
     properties:
@@ -35,8 +34,7 @@ spring:
         jdbc:
           time_zone: UTC
   flyway:
-    # Enable for a new database or a deliberate migration deployment.
-    enabled: ${FLYWAY_ENABLED:false}
+    enabled: ${FLYWAY_ENABLED:true}
 management:
   endpoints:
     web:
@@ -48,7 +46,7 @@ management:
         enabled: true
 app:
   jwt:
-    secret: ${JWT_SECRET:local-development-secret-change-this-to-at-least-32-bytes}
+    secret: ${JWT_SECRET}
     expiration-minutes: 720
   monitoring:
     scheduler-delay-ms: 15000
