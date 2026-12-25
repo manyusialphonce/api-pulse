@@ -2,6 +2,8 @@ package com.apipulse.monitor;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.apipulse.auth.AppUser;
+import com.apipulse.auth.UserRepository;
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -11,11 +13,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class MonitorEngineConfigurationIntegrationTest {
     @Autowired private MonitorRepository monitors;
+    @Autowired private UserRepository users;
 
     @Test
     void persistsProbePolicyAndAcquiresAtomicLease() {
+        UUID userId = createUser();
         Monitor monitor = monitors.save(new Monitor(
-                UUID.randomUUID(),
+                userId,
                 "Lease test",
                 "https://example.com/health",
                 120,
@@ -43,7 +47,7 @@ class MonitorEngineConfigurationIntegrationTest {
 
     @Test
     void scheduledMonitorQueryExcludesTestFixtures() {
-        UUID userId = UUID.randomUUID();
+        UUID userId = createUser();
         Monitor production = monitors.save(new Monitor(
                 userId, "Production monitor", "https://example.com", 300));
         Monitor fixture = monitors.save(new Monitor(
@@ -73,5 +77,10 @@ class MonitorEngineConfigurationIntegrationTest {
         assertFalse(monitor.recoveryThresholdReached());
         monitor.recordResult("UP");
         assertTrue(monitor.recoveryThresholdReached());
+    }
+
+    private UUID createUser() {
+        String email = "monitor-test-" + UUID.randomUUID() + "@example.test";
+        return users.save(new AppUser(email, "test-password-hash")).getId();
     }
 }
