@@ -179,22 +179,22 @@ public class MonitorController {
 
     private Object view(Monitor monitor) {
         var latest = checks.findTopByMonitorIdOrderByCheckedAtDesc(monitor.getId());
-        return Map.of(
-                "id", monitor.getId(),
-                "name", monitor.getName(),
-                "url", monitor.getUrl(),
-                "intervalSeconds", monitor.getIntervalSeconds(),
-                "active", monitor.isActive(),
-                "httpMethod", monitor.getHttpMethod(),
-                "timeoutSeconds", monitor.getTimeoutSeconds(),
-                "expectedStatusMin", monitor.getExpectedStatusMin(),
-                "expectedStatusMax", monitor.getExpectedStatusMax(),
-                "failureThreshold", monitor.getFailureThreshold(),
-                "recoveryThreshold", monitor.getRecoveryThreshold(),
-                "createdAt", monitor.getCreatedAt(),
-                "status", latest.map(MonitorCheck::getStatus).orElse("PENDING"),
-                "responseTimeMs", latest.map(MonitorCheck::getResponseTimeMs).orElse(0L),
-                "lastCheckedAt", latest.map(MonitorCheck::getCheckedAt).map(Instant::toString).orElse(""));
+        return Map.<String, Object>ofEntries(
+                Map.entry("id", monitor.getId()),
+                Map.entry("name", monitor.getName()),
+                Map.entry("url", monitor.getUrl()),
+                Map.entry("intervalSeconds", monitor.getIntervalSeconds()),
+                Map.entry("active", monitor.isActive()),
+                Map.entry("httpMethod", monitor.getHttpMethod()),
+                Map.entry("timeoutSeconds", monitor.getTimeoutSeconds()),
+                Map.entry("expectedStatusMin", monitor.getExpectedStatusMin()),
+                Map.entry("expectedStatusMax", monitor.getExpectedStatusMax()),
+                Map.entry("failureThreshold", monitor.getFailureThreshold()),
+                Map.entry("recoveryThreshold", monitor.getRecoveryThreshold()),
+                Map.entry("createdAt", monitor.getCreatedAt()),
+                Map.entry("status", latest.map(MonitorCheck::getStatus).orElse("PENDING")),
+                Map.entry("responseTimeMs", latest.map(MonitorCheck::getResponseTimeMs).orElse(0L)),
+                Map.entry("lastCheckedAt", latest.map(MonitorCheck::getCheckedAt).map(Instant::toString).orElse("")));
     }
 
     private Object checkView(MonitorCheck check) {
