@@ -32,6 +32,8 @@ jobs:
       FRONTEND_ORIGIN: http://localhost:3000
       FLYWAY_ENABLED: "true"
       JPA_DDL_AUTO: validate
+      APP_MONITORING_INITIAL_DELAY_MS: 3600000
+      APP_MONITORING_SCHEDULER_DELAY_MS: 3600000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
