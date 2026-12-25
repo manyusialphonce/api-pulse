@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: apipulse
       POSTGRES_USER: apipulse
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-apipulse_local_only}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
     volumes: ["postgres_data:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U apipulse -d apipulse"]
@@ -16,7 +16,7 @@ services:
     environment:
       DATABASE_URL: jdbc:postgresql://db:5432/apipulse
       DATABASE_USERNAME: apipulse
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-apipulse_local_only}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       FRONTEND_ORIGIN: http://localhost:3000
     ports: ["8080:8080"]
